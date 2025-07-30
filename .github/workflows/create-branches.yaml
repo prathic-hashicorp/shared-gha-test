@@ -51,8 +51,8 @@ jobs:
               exit 1
             fi
 
-            # Confirm plugin name exists in plugins.yaml (case-insensitive)            
-            valid_plugins=$(yq eval 'keys | .[]' plugins.yaml | awk '{print tolower($0)}')
+            # Confirm plugin name exists in plugins.yaml and has bundled=true (case-insensitive)            
+            valid_plugins=$(yq eval 'to_entries | map(select(.value.bundled == true)) | .[].key' plugins.yaml | awk '{print tolower($0)}')
 
             IFS=',' read -ra PAIRS <<< "$plugin_shas"
 
@@ -60,8 +60,8 @@ jobs:
               key="${pair%%:*}"
               key_lc=$(echo "$key" | awk '{print tolower($0)}')
               if ! echo "$valid_plugins" | grep -qx "$key_lc"; then
-                echo "::error::Plugin '$key' does not exist in plugins.yaml (case-insensitive check)"
-                echo "::error::Valid plugins are:"
+                echo "::error::Plugin '$key' does not exist in plugins.yaml or does not have bundled=true (case-insensitive check)"
+                echo "::error::Valid bundled plugins are:"
                 echo "$valid_plugins" | sed 's/^/::error::  - /'
                 exit 1
               fi
@@ -86,8 +86,8 @@ jobs:
           skipped_labels=()
           failed_labels=()
 
-          # Go through all the plugins from plugins.yaml (lowercase keys)
-          plugins=$(yq eval 'keys | .[]' plugins.yaml | awk '{print tolower($0)}')
+          # Go through all the bundled plugins from plugins.yaml (lowercase keys)
+          plugins=$(yq eval 'to_entries | map(select(.value.bundled == true)) | .[].key' plugins.yaml | awk '{print tolower($0)}')
 
           for plugin in $plugins; do
             if [[ -z "$plugin" ]]; then
@@ -152,8 +152,8 @@ jobs:
             done
           fi
 
-          # Go through all the plugins from plugins.yaml (lowercase keys)
-          plugins=$(yq eval 'keys | .[]' plugins.yaml | awk '{print tolower($0)}')
+          # Go through all the bundled plugins from plugins.yaml (lowercase keys)
+          plugins=$(yq eval 'to_entries | map(select(.value.bundled == true)) | .[].key' plugins.yaml | awk '{print tolower($0)}')
 
           for plugin in $plugins; do
             if [[ -z "$plugin" ]]; then
@@ -254,7 +254,7 @@ jobs:
           IFS=' ' read -ra failed_branches <<< "${{ steps.branches.outputs.failed_branches }}"
 
           # Get plugins list for table generation
-          plugins=$(yq eval 'keys | .[]' plugins.yaml | awk '{print tolower($0)}')
+          plugins=$(yq eval 'to_entries | map(select(.value.bundled == true)) | .[].key' plugins.yaml | awk '{print tolower($0)}')
 
           # Combined summary table
           echo "# Release Branch and Label Creation Summary" >> $GITHUB_STEP_SUMMARY

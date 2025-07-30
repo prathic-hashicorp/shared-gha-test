@@ -21,8 +21,10 @@
 vault-plugin-1:
   enterprise: true
   binary-release: true
+  bundled: true
   repository: vault-plugin-1
 vault-plugin-2:
   enterprise: true
   binary-release: true
+  bundled: false
   repository: vault-plugin-2
